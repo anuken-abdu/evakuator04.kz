@@ -82,8 +82,7 @@
       ]
     }
   ],
-  "redirects": [],
-  "rewrites": [
+  "redirects": [
     {
       "source": "/",
       "has": [
@@ -92,7 +91,8 @@
           "value": "stats.evakuator04.kz"
         }
       ],
-      "destination": "/stats/"
+      "destination": "/stats/",
+      "permanent": false
     }
   ]
 }
