@@ -1,0 +1,98 @@
+{
+ "/": [
+  "home",
+  "Эвакуатор в Актобе"
+ ],
+ "/uslugi/": [
+  "uslugi",
+  "Услуги эвакуатора в Актобе"
+ ],
+ "/uslugi/evakuaciya-legkovyh/": [
+  "uslugi-evakuaciya-legkovyh",
+  "Легковые автомобили"
+ ],
+ "/uslugi/evakuaciya-vnedorozhnikov/": [
+  "uslugi-evakuaciya-vnedorozhnikov",
+  "Внедорожники и кроссоверы"
+ ],
+ "/uslugi/gruzovoy-evakuator/": [
+  "uslugi-gruzovoy-evakuator",
+  "Грузовой эвакуатор"
+ ],
+ "/uslugi/perevozka-spectehniki/": [
+  "uslugi-perevozka-spectehniki",
+  "Спецтехника и сельхозтехника"
+ ],
+ "/uslugi/evakuaciya-posle-dtp/": [
+  "uslugi-evakuaciya-posle-dtp",
+  "Эвакуация после ДТП"
+ ],
+ "/uslugi/evakuaciya-pri-polomke/": [
+  "uslugi-evakuaciya-pri-polomke",
+  "Поломка на дороге"
+ ],
+ "/mezhgorod/": [
+  "mezhgorod",
+  "Межгород из Актобе"
+ ],
+ "/mezhgorod/aktobe-atyrau/": [
+  "mezhgorod-aktobe-atyrau",
+  "Актобе — Атырау"
+ ],
+ "/mezhgorod/aktobe-uralsk/": [
+  "mezhgorod-aktobe-uralsk",
+  "Актобе — Уральск"
+ ],
+ "/mezhgorod/aktobe-kostanay/": [
+  "mezhgorod-aktobe-kostanay",
+  "Актобе — Костанай"
+ ],
+ "/mezhgorod/aktobe-aktau/": [
+  "mezhgorod-aktobe-aktau",
+  "Актобе — Актау"
+ ],
+ "/mezhgorod/aktobe-kyzylorda/": [
+  "mezhgorod-aktobe-kyzylorda",
+  "Актобе — Кызылорда"
+ ],
+ "/mezhgorod/aktobe-astana/": [
+  "mezhgorod-aktobe-astana",
+  "Актобе — Астана"
+ ],
+ "/mezhgorod/aktobe-almaty/": [
+  "mezhgorod-aktobe-almaty",
+  "Актобе — Алматы"
+ ],
+ "/mezhgorod/aktobe-shymkent/": [
+  "mezhgorod-aktobe-shymkent",
+  "Актобе — Шымкент"
+ ],
+ "/mezhgorod/aktobe-karaganda/": [
+  "mezhgorod-aktobe-karaganda",
+  "Актобе — Караганда"
+ ],
+ "/mezhgorod/aktobe-turkestan/": [
+  "mezhgorod-aktobe-turkestan",
+  "Актобе — Туркестан"
+ ],
+ "/kandyagash/": [
+  "kandyagash",
+  "Эвакуатор в Кандыагаше"
+ ],
+ "/voprosy/": [
+  "voprosy",
+  "Вопросы об эвакуаторе"
+ ],
+ "/kontakty/": [
+  "kontakty",
+  "Контакты"
+ ],
+ "/politika/": [
+  "politika",
+  "Политика конфиденциальности"
+ ],
+ "/prilozhenie/": [
+  "prilozhenie",
+  "Приложение"
+ ]
+}
