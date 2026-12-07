@@ -285,7 +285,7 @@ def build_meta():
     sm = "".join(f"<url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{'1.0' if u == '/' else '0.8'}</priority></url>\n" for u in urls)
     (DIST / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n', encoding="utf-8")
     bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Google-Extended", "Bingbot", "YandexBot"]
-    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
+    (DIST / "robots.txt").write_text("User-agent: *\nAllow: /\nDisallow: /stats/\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
     ll = [f"# {BRAND}", "", f"> {LEAD}", "", "## Главное",
           f"- Город: {CITY} ({REGION}, Казахстан); также {', '.join(TOWNS)} и районы области", f"- Межгород: перевозка автомобилей {CITY_FROM} по всему Казахстану и обратно",
           f"- Телефон: {PHONE_LOCAL} ({PHONE}), WhatsApp: https://wa.me/{WA} (можно отправить геолокацию)"] + ([f"- Instagram: {INSTAGRAM} ({INSTAGRAM_NICK})"] if INSTAGRAM else []) + ([f"- Режим работы: {HOURS}"] if HOURS else []) + [
@@ -309,6 +309,9 @@ def build_meta():
                       {"name": "Грузовой эвакуатор", "short_name": "Грузовой", "url": "/uslugi/gruzovoy-evakuator/"},
                       {"name": "Контакты", "short_name": "Контакты", "url": "/kontakty/"}]}, ensure_ascii=False), encoding="utf-8")
     (DIST / "sw.js").write_text(SW_JS.replace("__VER__", VER), encoding="utf-8")
+    (DIST / "stats").mkdir(parents=True, exist_ok=True)
+    names = json.dumps({u: v[1] for u, v in OG.items()}, ensure_ascii=False)
+    (DIST / "stats" / "index.html").write_text((ROOT / "src" / "stats.html").read_text(encoding="utf-8").replace("/*PAGES*/{}", names), encoding="utf-8")
     (ROOT / "src" / "og_list.json").write_text(json.dumps(OG, ensure_ascii=False, indent=1), encoding="utf-8")
 
 def build_assets():

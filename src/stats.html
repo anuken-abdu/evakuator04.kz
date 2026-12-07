@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Статистика — Эвакуатор 04</title><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><meta name="theme-color" content="#0e0e0e">
+<style>
+@font-face{font-family:Oswald;src:url(/assets/fonts/oswald-cyrillic-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0400-045F}
+@font-face{font-family:Oswald;src:url(/assets/fonts/oswald-latin-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF}
+@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-cyrillic-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0400-045F}
+@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-cyrillic-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0400-045F}
+@font-face{font-family:Golos;src:url(/assets/fonts/golos-text-latin-600-normal.woff2) format("woff2");font-weight:600;unicode-range:U+0000-00FF}
+:root{--ink:#0e0e0e;--y:#ffd200;--mut:#6b6b66;--ln:#e4e3de;--bg:#f6f6f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Golos,system-ui,sans-serif}
+h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:uppercase;margin:0;letter-spacing:.01em}
+.hd{background:var(--ink);color:#fff}.hd-in{max-width:1200px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hd img{width:40px;height:40px}.hd h1{font-size:22px}.hd h1 i{font-style:normal;background:var(--y);color:var(--ink);padding:2px 7px;border-radius:4px;margin-left:6px}
+.hd small{color:#bdbdb7;margin-left:auto}.hd button{background:none;border:1px solid #555;color:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;font:inherit}
+.w{max-width:1200px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:1px solid var(--ink);background:#fff;border-radius:999px;padding:8px 16px;font:600 14px Golos,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--y)}
+.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:18px}
+.k{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px 16px}.k b{display:block;font:600 34px/1.1 Oswald,sans-serif}.k span{color:var(--mut);font-size:14px}
+.k.y{background:var(--y);border-color:var(--y)}.k.y span{color:#3a3500}
+.card{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:20px;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.g2 .card{margin-bottom:0}.g2+.g2{margin-top:18px}
+.ch{width:100%;height:220px;display:block}
+.lg{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:6px}.lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.tl{list-style:none;margin:0;padding:0}.tl li{display:grid;grid-template-columns:1fr auto;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln);position:relative;font-size:15px}
+.tl li:last-child{border-bottom:0}.tl .bar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--y);border-radius:2px}
+.tl b{font-variant-numeric:tabular-nums}
+.ev{width:100%;border-collapse:collapse;font-size:14px}.ev th,.ev td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}.ev th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.ev .t{white-space:nowrap;font-weight:600}.tw{overflow-x:auto}
+.tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;background:#eee}.tag.call{background:var(--ink);color:var(--y)}.tag.wa{background:#25d366;color:#fff}.tag.chat,.tag.app{background:var(--y)}
+.login{max-width:380px;margin:12vh auto;background:#fff;border:1px solid var(--ln);border-radius:18px;padding:28px}
+.login h1{font-size:26px;margin-bottom:6px}.login p{color:var(--mut);margin:0 0 16px}
+.login input{width:100%;height:50px;border:1px solid #c9c8c2;border-radius:10px;padding:0 14px;font:inherit;font-size:16px}
+.login button{width:100%;height:50px;margin-top:12px;border:0;border-radius:10px;background:var(--ink);color:var(--y);font:600 16px Golos,sans-serif;cursor:pointer}
+.err{color:#c0262d;margin-top:10px;min-height:1.5em}.empty{color:var(--mut)}
+@media(max-width:900px){.kpi{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr}.g2 .card{margin-bottom:18px}.g2+.g2{margin-top:0}}
+@media(max-width:480px){.kpi{grid-template-columns:repeat(2,1fr)}.k b{font-size:28px}.hd small{width:100%;margin:0}}
+</style></head><body>
+<div id="login" class="login" hidden><h1>Статистика</h1><p>Эвакуатор 04 — посетители сайта</p>
+<form id="lf"><label for="pw" style="position:absolute;left:-999px">Пароль</label><input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" required><button>Войти</button><div class="err" id="le"></div></form></div>
+<div id="app" hidden>
+<header class="hd"><div class="hd-in"><img src="/assets/img/icon-88.webp" alt=""><h1>Эвакуатор<i>04</i></h1><small id="upd"></small><button id="out" type="button">Выйти</button></div></header>
+<main class="w">
+<div class="tabs" role="group" aria-label="Период"><button data-d="1">Сегодня</button><button data-d="7">7 дней</button><button data-d="30">30 дней</button><button data-d="90">90 дней</button></div>
+<div class="kpi" id="kpi"></div>
+<section class="card"><h2>Посетители и обращения по дням</h2><svg class="ch" id="ch" role="img" aria-label="График посетителей по дням"></svg>
+<div class="lg"><span style="--c:#0e0e0e">Посетители</span><span style="--c:#ffd200">Звонки и WhatsApp</span></div></section>
+<div class="g2"><section class="card"><h2>Откуда пришли</h2><ul class="tl" id="src"></ul></section><section class="card"><h2>Города</h2><ul class="tl" id="city"></ul></section></div>
+<div class="g2"><section class="card"><h2>Устройства</h2><ul class="tl" id="dev"></ul><h2 style="margin-top:18px">Системы</h2><ul class="tl" id="os"></ul></section><section class="card"><h2>Страницы входа</h2><ul class="tl" id="page"></ul></section></div>
+<section class="card" style="margin-top:18px"><h2>Последние действия</h2><div class="tw"><table class="ev"><thead><tr><th>Время</th><th>Событие</th><th>Устройство</th><th>Откуда</th><th>Источник</th><th>Страница</th></tr></thead><tbody id="ev"></tbody></table></div></section>
+</main></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, KEY = "", D = 7, T;
+  try { KEY = localStorage.getItem("st4") || ""; D = +localStorage.getItem("st4d") || 7; } catch (e) {}
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var fmt = function (n) { return String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, " "); };
+  var PAGES = /*PAGES*/{};
+  var pname = function (p) { return PAGES[p] || p; };
+  var LBL = { pv: "Визит", call: "Звонок", wa: "WhatsApp", chat: "Чат", app: "Приложение" };
+  function show(l) { $("login").hidden = !l; $("app").hidden = l; }
+  function list(id, rows) {
+    var max = rows.length ? rows[0][1] : 0;
+    $(id).innerHTML = rows.length ? rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + fmt(r[1]) + '</b><i class="bar" style="width:' + Math.max(2, Math.round(r[1] / max * 100)) + '%"></i></li>'; }).join("") : '<li class="empty">Пока нет данных</li>';
+  }
+  function chart(daily) {
+    var W = 1000, H = 220, P = 26, n = daily.length, max = 1;
+    daily.forEach(function (d) { max = Math.max(max, d.pv || 0, (d.call || 0) + (d.wa || 0)); });
+    var bw = (W - P * 2) / n, out = "";
+    for (var g = 0; g <= 4; g++) { var y = H - P - (H - P * 2) * g / 4; out += '<line x1="' + P + '" x2="' + (W - P) + '" y1="' + y + '" y2="' + y + '" stroke="#ecebe6"/><text x="0" y="' + (y + 4) + '" font-size="11" fill="#8a8a84">' + Math.round(max * g / 4) + '</text>'; }
+    daily.forEach(function (d, i) {
+      var x = P + i * bw, h1 = (H - P * 2) * (d.pv || 0) / max, h2 = (H - P * 2) * ((d.call || 0) + (d.wa || 0)) / max, w = Math.max(2, bw * .38);
+      out += '<rect x="' + (x + bw * .1) + '" y="' + (H - P - h1) + '" width="' + w + '" height="' + h1 + '" rx="2" fill="#0e0e0e"><title>' + d.d + ': ' + (d.pv || 0) + ' посетителей</title></rect>';
+      out += '<rect x="' + (x + bw * .1 + w + 2) + '" y="' + (H - P - h2) + '" width="' + w + '" height="' + h2 + '" rx="2" fill="#ffd200"><title>' + d.d + ': ' + ((d.call || 0) + (d.wa || 0)) + ' обращений</title></rect>';
+      if (n <= 31 && (n <= 10 || i % Math.ceil(n / 10) === 0)) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="#8a8a84">' + d.d.slice(8) + '.' + d.d.slice(5, 7) + '</text>';
+    });
+    $("ch").setAttribute("viewBox", "0 0 " + W + " " + H); $("ch").innerHTML = out;
+  }
+  function load() {
+    document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.d === D ? "true" : "false"); });
+    fetch("/api/stats?days=" + D, { headers: { "x-stats-key": KEY } }).then(function (r) {
+      if (r.status === 401) { try { localStorage.removeItem("st4"); } catch (e) {} KEY = ""; show(true); throw 0; }
+      return r.json();
+    }).then(function (j) {
+      if (j.error) { $("kpi").innerHTML = '<p class="empty">' + (j.error === "no_db" ? "База статистики ещё не подключена." : "Не удалось загрузить данные, попробуйте позже.") + "</p>"; return; }
+      show(false);
+      var t = j.tot || {};
+      $("kpi").innerHTML = [["pv", "Посетители", 1], ["call", "Звонки", 1], ["wa", "WhatsApp", 0], ["chat", "Чат", 0], ["app", "Приложение", 0], ["ret", "Вернулись", 0]]
+        .map(function (k) { return '<div class="k' + (k[2] ? " y" : "") + '"><b>' + fmt(t[k[0]]) + "</b><span>" + k[1] + "</span></div>"; }).join("");
+      chart(j.daily || []);
+      ["src", "city", "dev", "os", "page"].forEach(function (k) { list(k, ((j.top || {})[k] || []).map(function (r) { return k === "page" ? [pname(r[0]), r[1]] : r; })); });
+      $("ev").innerHTML = (j.ev || []).length ? j.ev.map(function (e) {
+        var d = new Date(e.ts).toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        return '<tr><td class="t">' + d + '</td><td><span class="tag ' + esc(e.t) + '">' + (LBL[e.t] || e.t) + (e.t === "pv" && e.n > 1 ? " " + e.n + "-й" : "") + "</span></td><td>" + esc(e.dev) + "</td><td>" + esc(e.city) + "</td><td>" + esc(e.src) + "</td><td>" + esc(pname(e.p)) + "</td></tr>";
+      }).join("") : '<tr><td colspan="6" class="empty">Пока нет данных</td></tr>';
+      $("upd").textContent = "Обновлено " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    }).catch(function () {});
+  }
+  $("lf").addEventListener("submit", function (e) {
+    e.preventDefault(); KEY = $("pw").value.trim(); $("le").textContent = "";
+    fetch("/api/stats?days=1", { headers: { "x-stats-key": KEY } }).then(function (r) {
+      if (r.status === 401) { $("le").textContent = "Неверный пароль"; return; }
+      if (r.status === 429) { $("le").textContent = "Слишком много попыток, подождите 15 минут"; return; }
+      try { localStorage.setItem("st4", KEY); } catch (e2) {}
+      show(false); load();
+    });
+  });
+  $("out").addEventListener("click", function () { try { localStorage.removeItem("st4"); } catch (e) {} KEY = ""; show(true); });
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { D = +b.dataset.d; try { localStorage.setItem("st4d", D); } catch (e) {} load(); }); });
+  if (KEY) { show(false); load(); } else show(true);
+  clearInterval(T); T = setInterval(function () { if (KEY && !document.hidden) load(); }, 60000);
+})();
+</script>
+</body></html>
