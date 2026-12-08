@@ -242,6 +242,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fl-chat:hover{background:var(--ac2);color:var(--on-ac)}
 .at-end .fl-back,.at-end .fl-top{opacity:.35}
 .at-end .fl-back:hover,.at-end .fl-top:hover{opacity:1}
+.fab,.fl-back,.fl-top{transition:opacity .25s}
+.at-end .fab{opacity:.35}
+.at-end .fab:hover,.at-end .fab:focus-within{opacity:1}
 .chat-open .fl{opacity:0;pointer-events:none}
 
 /* чат */
