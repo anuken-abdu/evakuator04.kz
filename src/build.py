@@ -102,8 +102,8 @@ def page(url, title, desc, body, cur="", ld=(), crumbs=None, og=None, og_title=N
     if crumbs: lds.append(ld_crumbs([("/", "Главная")] + crumbs))
     if url == "/": lds.append({"@context": "https://schema.org", "@type": "WebSite", "name": BRAND, "url": SITE + "/", "inLanguage": "ru"})
     tag_id = "" if GTM_ID else (GA_ID or GADS_ID)
-    gtm = (f'<script async src="https://www.googletagmanager.com/gtm.js?id={GTM_ID}"></script>'
-           "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
+    gtm = ("".join(f'<script async src="https://www.googletagmanager.com/gtm.js?id={x}"></script>' for x in (GTM_ID, GTM_GA_ID) if x)
+           + "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
            + "".join(f"gtag('config','{x}');" for x in (GA_ID, GADS_ID) if x) + "</script>") if GTM_ID else ""
     ga = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={tag_id}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments)}}gtag("js",new Date());'
           + "".join(f'gtag("config","{x}");' for x in (GA_ID, GADS_ID) if x) + "</script>") if tag_id else ""
