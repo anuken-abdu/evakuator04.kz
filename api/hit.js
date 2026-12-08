@@ -60,15 +60,16 @@ module.exports = async (req, res) => {
   if (!token && !(KVU && KVT)) return done();
   const ua = String(req.headers["user-agent"] || "");
   if (!ua || BOT.test(ua)) return done();
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+  const ip = req.headers["x-client-ip"] || (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
   if (limited(ip)) return done();
   let b = req.body; if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
   const t = LABEL[b.t] ? b.t : "pv";
   const q = typeof b.q === "object" && b.q ? b.q : {};
-  let city = ""; try { city = decodeURIComponent(req.headers["x-vercel-ip-city"] || ""); } catch (e) {}
+  // через казахстанский сервер-прокладку город и IP посетителя приходят в X-Geo-City / X-Client-IP
+  let city = ""; try { city = decodeURIComponent(req.headers["x-geo-city"] || req.headers["x-vercel-ip-city"] || ""); } catch (e) {}
   city = CITY_RU[city] || city;
-  const where = [city, req.headers["x-vercel-ip-country"] || ""].filter(Boolean).join(", ");
+  const where = [city, (req.headers["x-geo-city"] !== undefined ? req.headers["x-geo-country"] : req.headers["x-vercel-ip-country"]) || ""].filter(Boolean).join(", ");
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   const lines = [
     `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "evakuator04.kz", 40)}`,

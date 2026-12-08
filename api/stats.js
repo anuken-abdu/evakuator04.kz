@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const PASS = process.env.STATS_PASSWORD;
   const KVU = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, KVT = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!PASS) { res.status(503).json({ error: "no_password" }); return; }
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+  const ip = req.headers["x-client-ip"] || (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
   const tr = (tries.get(ip) || []).filter((t) => Date.now() - t < 900000);
   if (tr.length >= 10) { res.status(429).json({ error: "rate" }); return; }
   const given = req.headers["x-stats-key"] || "";

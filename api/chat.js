@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
   if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) { res.status(503).json({ error: "not_configured" }); return; }
-  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
+  const ip = req.headers["x-client-ip"] || (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "x";
   if (limited(ip)) { res.status(429).json({ error: "rate" }); return; }
   let body = req.body; if (typeof body === "string") { try { body = JSON.parse(body); } catch (e) { body = {}; } }
   const clean = [];
