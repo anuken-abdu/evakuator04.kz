@@ -14,6 +14,7 @@ INSTAGRAM_NICK = ""
 WORK_24 = False                      # True — если клиент подтвердит, что работают круглосуточно
 HOURS = "Круглосуточно, без выходных" if WORK_24 else ""
 GA_ID = ""                           # тег Google (G-… или AW-…)
+GTM_ID = "GTM-TH6MR8TT"                # тег Google (контейнер), ставится сразу после <head>
 GADS_ID = ""                         # тег Google Ads, например "AW-123456789"
 GADS_CALL_LABEL = ""                 # метка конверсии «Звонок»
 GADS_WA_LABEL = ""                   # метка конверсии «WhatsApp»
