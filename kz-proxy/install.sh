@@ -47,7 +47,9 @@ proxy_cache_path /var/cache/nginx/ev04 levels=1:2 keys_zone=ev04:20m max_size=50
 C
 
 cat > /etc/nginx/snippets/ev04-proxy.conf <<'P'
-proxy_pass https://evakuator04.vercel.app;
+resolver 8.8.8.8 1.1.1.1 valid=300s ipv6=off;
+set $ev04_up evakuator04.vercel.app;
+proxy_pass https://$ev04_up;
 proxy_http_version 1.1;
 proxy_ssl_server_name on;
 proxy_ssl_name evakuator04.vercel.app;
@@ -63,7 +65,7 @@ P
 
 cat > /etc/nginx/sites-available/ev04 <<N
 server {
-  listen 80; listen [::]:80;
+  listen 80;
   server_name $APEX $WWW $STATS;
   location /.well-known/acme-challenge/ { root /var/www/html; }
   location / { return 301 https://\$host\$request_uri; }
@@ -93,19 +95,19 @@ certbot certonly --webroot -w /var/www/html -d $WWW -d $APEX -d $STATS \
 CERT=/etc/letsencrypt/live/$WWW
 cat > /etc/nginx/sites-available/ev04 <<N
 server {
-  listen 80; listen [::]:80;
+  listen 80;
   server_name $APEX $WWW $STATS;
   location /.well-known/acme-challenge/ { root /var/www/html; }
   location / { return 301 https://\$host\$request_uri; }
 }
 server {
-  listen 443 ssl http2; listen [::]:443 ssl http2;
+  listen 443 ssl http2;
   server_name $APEX;
   ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;
   return 301 https://$WWW\$request_uri;
 }
 server {
-  listen 443 ssl http2; listen [::]:443 ssl http2;
+  listen 443 ssl http2;
   server_name $WWW;
   ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;
   add_header Strict-Transport-Security "max-age=63072000" always;
@@ -119,7 +121,7 @@ server {
   location / { include snippets/ev04-proxy.conf; }
 }
 server {
-  listen 443 ssl http2; listen [::]:443 ssl http2;
+  listen 443 ssl http2;
   server_name $STATS;
   ssl_certificate $CERT/fullchain.pem; ssl_certificate_key $CERT/privkey.pem;
   add_header X-Robots-Tag "noindex, nofollow" always;
