@@ -38,6 +38,7 @@ const CITY_RU = { Aktobe: "Актобе", Aqtobe: "Актобе", Kandyagash: "�
 const LABEL = { pv: "Новый посетитель", call: "Нажал «Позвонить»", wa: "Нажал WhatsApp", chat: "Открыл чат с менеджером", app: "Установил приложение" };
 
 module.exports = async (req, res) => {
+  if (require("./_lib").cors(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).end(); return; }
   const done = () => res.status(204).end();

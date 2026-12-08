@@ -9,6 +9,7 @@ function days(n) {
   return out;
 }
 module.exports = async (req, res) => {
+  if (require("./_lib").cors(req, res)) return;
   res.setHeader("Cache-Control", "no-store"); res.setHeader("X-Robots-Tag", "noindex");
   const PASS = process.env.STATS_PASSWORD;
   const KVU = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL, KVT = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;

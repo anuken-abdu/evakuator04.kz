@@ -22,7 +22,7 @@ async function chats() {
   const out = new Set(mem);
   String(process.env.TG_CHAT_ID || "").split(",").map((x) => x.trim()).filter(Boolean).forEach((x) => out.add(x));
   const r = await redis([["SMEMBERS", "tgchats"], ["GET", "tgchat"]]);
-  if (r) { (r[0] || []).forEach((x) => out.add(String(x))); if (r[1]) out.add(String(r[1])); }
+  if (r) { (Array.isArray(r[0]) ? r[0] : []).forEach((x) => out.add(String(x))); if (r[1]) out.add(String(r[1])); }
   return [...out];
 }
 async function addChat(id) { mem.add(String(id)); await redis([["SADD", "tgchats", String(id)]]); }
@@ -37,4 +37,16 @@ function tg(method, body) {
 const day = (offset = 0) => new Date(Date.now() - offset * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" });
 const PANEL = "https://stats.evakuator04.kz/";
 
-module.exports = { hasDB, redis, chats, addChat, delChat, tg, day, PANEL };
+// Браузер посетителя обращается к API напрямую (адрес Vercel), а страницы идут через казахстанский сервер.
+const ORIGINS = ["https://www.evakuator04.kz", "https://evakuator04.kz", "https://stats.evakuator04.kz", "https://evakuator04.vercel.app"];
+function cors(req, res) {
+  const o = req.headers.origin || "";
+  if (ORIGINS.includes(o)) { res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Vary", "Origin"); }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "content-type, x-stats-key");
+  res.setHeader("Access-Control-Max-Age", "86400");
+  if (req.method === "OPTIONS") { res.status(204).end(); return true; }
+  return false;
+}
+
+module.exports = { cors,  hasDB, redis, chats, addChat, delChat, tg, day, PANEL };

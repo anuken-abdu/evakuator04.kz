@@ -3,7 +3,7 @@
   "use strict";
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
-  var CFG = window.EV || {}, body = document.body;
+  var CFG = window.EV || {}, API = CFG.api || "", body = document.body;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- меню ---------- */
@@ -39,8 +39,8 @@
       if (t === "pv") st.setItem("_h4q", JSON.stringify({ q: q, r: document.referrer || "" }));
       var first = {}; try { first = JSON.parse(st.getItem("_h4q") || "{}"); } catch (e) {}
       var data = JSON.stringify({ t: t, p: location.pathname, r: first.r || document.referrer || "", q: first.q || q, n: +ls.getItem("_h4n") || 1, d: t === "pv" ? 0 : Math.round((Date.now() - T0) / 1000) });
-      if (navigator.sendBeacon) navigator.sendBeacon("/api/hit/", new Blob([data], { type: "application/json" }));
-      else fetch("/api/hit/", { method: "POST", headers: { "content-type": "application/json" }, body: data, keepalive: true });
+      if (navigator.sendBeacon) navigator.sendBeacon(API + "/api/hit/", new Blob([data], { type: "text/plain;charset=UTF-8" }));
+      else fetch(API + "/api/hit/", { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: data, keepalive: true });
     } catch (e) {}
   }
   window.__hit = hit;
@@ -158,7 +158,7 @@
     if (!apiOk) return say((local || FALLBACK).a, (local || FALLBACK).q);
     busy = true; var t = dots();
     var ctrl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
-    fetch("/api/chat/", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: hist.slice(-12), page: location.pathname }), signal: ctrl ? ctrl.signal : undefined })
+    fetch(API + "/api/chat/", { method: "POST", headers: { "content-type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ messages: hist.slice(-12), page: location.pathname }), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (!j.reply) throw new Error("empty"); clearTimeout(timer); t.remove(); add("b", j.reply); hist.push({ role: "assistant", content: j.reply }); setQuick(local && local.q); busy = false; })
       .catch(function () { clearTimeout(timer); t.remove(); apiOk = false; busy = false; var r = local || FALLBACK; say(r.a, r.q); });

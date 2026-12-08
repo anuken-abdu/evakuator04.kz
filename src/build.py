@@ -112,7 +112,7 @@ def page(url, title, desc, body, cur="", ld=(), crumbs=None, og=None, og_title=N
         cr = '<nav class="crumbs" aria-label="Хлебные крошки"><ol><li><a href="/">Главная</a></li>' + "".join(
             f'<li><a href="{h}">{n}</a></li>' if i < len(crumbs) - 1 else f'<li aria-current="page">{n}</li>' for i, (h, n) in enumerate(crumbs)) + "</ol></nav>"
     body = body.replace("<!--CRUMBS-->", cr)
-    cfg = json.dumps({"ads": [GADS_ID, GADS_CALL_LABEL, GADS_WA_LABEL], "tel": TEL, "phone": PHONE_LOCAL, "wa": WA, "h24": WORK_24, "hours": HOURS, "ig": INSTAGRAM, "city": CITY, "sat": [SAT["slug"], SAT["name"]], "routes": [[r[0], r[1]] for r in ROUTES]}, ensure_ascii=False)
+    cfg = json.dumps({"api": "https://evakuator04.vercel.app", "ads": [GADS_ID, GADS_CALL_LABEL, GADS_WA_LABEL], "tel": TEL, "phone": PHONE_LOCAL, "wa": WA, "h24": WORK_24, "hours": HOURS, "ig": INSTAGRAM, "city": CITY, "sat": [SAT["slug"], SAT["name"]], "routes": [[r[0], r[1]] for r in ROUTES]}, ensure_ascii=False)
     full = SITE + url
     return f'''<!doctype html>
 <html lang="ru"><head>{gtm}

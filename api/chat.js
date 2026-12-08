@@ -23,6 +23,7 @@ function limited(ip) {
   return arr.length > 30;
 }
 module.exports = async (req, res) => {
+  if (require("./_lib").cors(req, res)) return;
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).json({ error: "method" }); return; }
   const key = process.env.ANTHROPIC_API_KEY;
