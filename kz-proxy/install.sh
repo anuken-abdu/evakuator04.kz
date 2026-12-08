@@ -41,6 +41,7 @@ GEO='map $host $geo_city { default ""; }
 map $host $geo_country { default ""; }'
 fi
 
+mkdir -p /var/cache/nginx/ev04
 cat > /etc/nginx/conf.d/00-proxy-common.conf <<C
 $GEO
 proxy_cache_path /var/cache/nginx/ev04 levels=1:2 keys_zone=ev04:20m max_size=500m inactive=7d use_temp_path=off;
