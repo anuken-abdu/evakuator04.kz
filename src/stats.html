@@ -83,7 +83,7 @@ h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upperc
   }
   function load() {
     document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.d === D ? "true" : "false"); });
-    fetch("/api/stats?days=" + D, { headers: { "x-stats-key": KEY } }).then(function (r) {
+    fetch("/api/stats/?days=" + D, { headers: { "x-stats-key": KEY } }).then(function (r) {
       if (r.status === 401) { try { localStorage.removeItem("st4"); } catch (e) {} KEY = ""; show(true); throw 0; }
       return r.json();
     }).then(function (j) {
@@ -103,7 +103,7 @@ h1,h2{font-family:Oswald,Impact,sans-serif;font-weight:600;text-transform:upperc
   }
   $("lf").addEventListener("submit", function (e) {
     e.preventDefault(); KEY = $("pw").value.trim(); $("le").textContent = "";
-    fetch("/api/stats?days=1", { headers: { "x-stats-key": KEY } }).then(function (r) {
+    fetch("/api/stats/?days=1", { headers: { "x-stats-key": KEY } }).then(function (r) {
       if (r.status === 401) { $("le").textContent = "Неверный пароль"; return; }
       if (r.status === 429) { $("le").textContent = "Слишком много попыток, подождите 15 минут"; return; }
       try { localStorage.setItem("st4", KEY); } catch (e2) {}
