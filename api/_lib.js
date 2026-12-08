@@ -2,12 +2,14 @@
 const KVU = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const KVT = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const hasDB = () => Boolean(KVU && KVT);
+// Своя приставка ключей: базу можно делить с другими сайтами (например, с x.anuken.kz), данные не смешиваются.
+const P = process.env.STATS_PREFIX || "e04:";
 
 async function redis(cmds) {
   if (!hasDB()) return null;
   try {
     const r = await fetch(KVU.replace(/\/$/, "") + "/pipeline", {
-      method: "POST", headers: { Authorization: "Bearer " + KVT, "content-type": "application/json" }, body: JSON.stringify(cmds),
+      method: "POST", headers: { Authorization: "Bearer " + KVT, "content-type": "application/json" }, body: JSON.stringify(cmds.map((c) => [c[0], P + c[1], ...c.slice(2)])),
     });
     if (!r.ok) return null;
     return (await r.json()).map((x) => x.result);

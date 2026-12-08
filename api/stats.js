@@ -1,5 +1,6 @@
 // Данные для панели stats.evakuator04.kz. Пароль — переменная STATS_PASSWORD, база — Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 const crypto = require("crypto");
+const { redis } = require("./_lib");
 const tries = new Map();
 function eq(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 function days(n) {
@@ -24,9 +25,9 @@ module.exports = async (req, res) => {
   for (const k of ["dev", "os", "src", "city", "page"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
   cmds.push(["LRANGE", "ev", 0, 59]);
   try {
-    const r = await fetch(KVU.replace(/\/$/, "") + "/pipeline", { method: "POST", headers: { Authorization: "Bearer " + KVT, "content-type": "application/json" }, body: JSON.stringify(cmds) });
-    if (!r.ok) throw new Error("db");
-    const out = await r.json();
+    const raw = await redis(cmds);
+    if (!raw) throw new Error("db");
+    const out = raw.map((result) => ({ result }));
     const obj = (x) => { const a = (x && x.result) || [], o = {}; if (Array.isArray(a)) for (let i = 0; i < a.length; i += 2) o[a[i]] = +a[i + 1] || 0; else Object.assign(o, a); return o; };
     let i = 0;
     const daily = ds.map((d) => ({ d, ...obj(out[i++]) }));

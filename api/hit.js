@@ -1,4 +1,4 @@
-const { chats, PANEL } = require("./_lib");
+const { chats, PANEL, redis } = require("./_lib");
 // Отчёт о посетителях в Telegram: новый посетитель (с устройства, города и источника) и клики «Позвонить» / WhatsApp / чат.
 // Telegram: TG_BOT_TOKEN (TG_CHAT_ID необязателен: отчёты уходят тому, кто последним написал боту /start). Панель stats.evakuator04.kz: база Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 // Без этих переменных соответствующая часть молча пропускается.
@@ -79,7 +79,7 @@ module.exports = async (req, res) => {
       if (+b.n > 1) cmds.push(["HINCRBY", "d:" + day, "ret", 1]);
     }
     cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(device(ua), 60), city: s(where, 50), src: s(source(b.r, q), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999) })], ["LTRIM", "ev", 0, 299]);
-    jobs.push(fetch(KVU.replace(/\/$/, "") + "/pipeline", { method: "POST", headers: { Authorization: "Bearer " + KVT, "content-type": "application/json" }, body: JSON.stringify(cmds) }).catch(() => {}));
+    jobs.push(redis(cmds));
   }
   const list = token ? await chats() : [];
   for (const chat of list) jobs.push(fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
