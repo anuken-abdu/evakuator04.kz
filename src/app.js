@@ -44,7 +44,20 @@
     } catch (e) {}
   }
   window.__hit = hit;
-  setTimeout(function () { hit("pv"); }, 1200);
+  // «новый посетитель» — только после действия живого человека: прокрутка, касание, клик, клавиша или движение мыши.
+  // Роботы (проверки Google, превью ссылок) страницу только загружают, поэтому не попадают ни в Telegram, ни в статистику.
+  (function () {
+    var done = false, moves = 0, evs = ["scroll", "pointerdown", "touchstart", "keydown", "mousemove", "wheel"];
+    function human(e) {
+      if (done) return;
+      if (e.type === "mousemove" && ++moves < 4) return;
+      if (e.type === "scroll" && (window.scrollY || 0) < 30) return;
+      if (Date.now() - T0 < 600) return;
+      done = true; evs.forEach(function (n) { window.removeEventListener(n, human, true); });
+      hit("pv");
+    }
+    evs.forEach(function (n) { window.addEventListener(n, human, { capture: true, passive: true }); });
+  })();
   window.addEventListener("appinstalled", function () { hit("app"); });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("[data-ev]"); if (a) { conv(a.getAttribute("data-ev")); hit(a.getAttribute("data-ev")); }
