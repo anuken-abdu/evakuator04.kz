@@ -1,4 +1,4 @@
-"""Перевод сайта на новый домен: python3 switch_domain.py REPO СТАРЫЙ НОВЫЙ  (пример: . evakuator04.kz evakuator04.com)
+"""Перевод сайта на новый домен: python3 switch_domain.py REPO СТАРЫЙ НОВЫЙ  (пример: . evakuator04.com evakuator04.com)
 Меняет домен во всех исходниках (кроме kz-proxy и dist), старый оставляет в CORS, пересобирает сайт и проверяет, что в dist не осталось старого домена."""
 import sys, pathlib, re, subprocess
 R, OLD, NEW = pathlib.Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3]

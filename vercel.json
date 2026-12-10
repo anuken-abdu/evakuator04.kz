@@ -23,7 +23,7 @@
       "has": [
         {
           "type": "host",
-          "value": "stats.evakuator04.kz"
+          "value": "stats.evakuator04.com"
         }
       ],
       "headers": [
@@ -88,7 +88,7 @@
       "has": [
         {
           "type": "host",
-          "value": "stats.evakuator04.kz"
+          "value": "stats.evakuator04.com"
         }
       ],
       "destination": "/stats/",

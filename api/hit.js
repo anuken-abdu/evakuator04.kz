@@ -1,6 +1,6 @@
 const { chats, PANEL, redis } = require("./_lib");
 // Отчёт о посетителях в Telegram: новый посетитель (с устройства, города и источника) и клики «Позвонить» / WhatsApp / чат.
-// Telegram: TG_BOT_TOKEN (TG_CHAT_ID необязателен: отчёты уходят тому, кто последним написал боту /start). Панель stats.evakuator04.kz: база Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
+// Telegram: TG_BOT_TOKEN (TG_CHAT_ID необязателен: отчёты уходят тому, кто последним написал боту /start). Панель stats.evakuator04.com: база Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 // Без этих переменных соответствующая часть молча пропускается.
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|vkshare|headless|lighthouse|pingdom|uptime|python|curl|wget/i;
 const hits = new Map();
@@ -59,7 +59,7 @@ module.exports = async (req, res) => {
   const where = [city, (req.headers["x-geo-city"] !== undefined ? req.headers["x-geo-country"] : req.headers["x-vercel-ip-country"]) || ""].filter(Boolean).join(", ");
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   const lines = [
-    `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "evakuator04.kz", 40)}`,
+    `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "evakuator04.com", 40)}`,
     `Устройство: ${s(device(ua), 80)}`,
     where ? `Откуда: ${s(where, 60)}` : "",
     `Источник: ${s(source(b.r, q), 90)}`,

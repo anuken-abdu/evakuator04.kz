@@ -1,9 +1,9 @@
-// Telegram-бот отчётов evakuator04.kz: кнопки со статистикой сайта.
+// Telegram-бот отчётов evakuator04.com: кнопки со статистикой сайта.
 // POST — обновления от Telegram (вебхук с секретом). GET ?setup=1&key=ПАРОЛЬ_ПАНЕЛИ — настройка бота: вебхук, кнопки, команды, описание, аватар.
 const crypto = require("crypto");
 const { hasDB, redis, chats, addChat, delChat, tg, day, PANEL } = require("./_lib");
 
-const SITE = "https://www.evakuator04.kz";
+const SITE = "https://www.evakuator04.com";
 const secret = () => crypto.createHash("sha256").update(String(process.env.TG_BOT_TOKEN) + "ev04-hook").digest("hex").slice(0, 48);
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
@@ -90,9 +90,9 @@ async function onUpdate(u) {
     if (PASS && eq(text, PASS)) {
       await addChat(chat);
       await tg("deleteMessage", { chat_id: chat, message_id: m.message_id });
-      return reply(chat, "<b>Готово, отчёты подключены.</b>\n\nСюда будут приходить новые посетители сайта evakuator04.kz, звонки, WhatsApp и чат. Кнопки внизу показывают статистику." + (hasDB() ? "" : "\n\n" + NO_DB));
+      return reply(chat, "<b>Готово, отчёты подключены.</b>\n\nСюда будут приходить новые посетители сайта evakuator04.com, звонки, WhatsApp и чат. Кнопки внизу показывают статистику." + (hasDB() ? "" : "\n\n" + NO_DB));
     }
-    return tg("sendMessage", { chat_id: chat, text: "Это бот отчётов сайта evakuator04.kz.\n\nЧтобы получать отчёты, отправьте сюда пароль от панели статистики.", reply_markup: { remove_keyboard: true } });
+    return tg("sendMessage", { chat_id: chat, text: "Это бот отчётов сайта evakuator04.com.\n\nЧтобы получать отчёты, отправьте сюда пароль от панели статистики.", reply_markup: { remove_keyboard: true } });
   }
   if (low === "/stop") { await delChat(chat); return tg("sendMessage", { chat_id: chat, text: "Отчёты в этом чате отключены. Чтобы включить снова, отправьте пароль от панели.", reply_markup: { remove_keyboard: true } }); }
   const a = ACT[low];
@@ -103,7 +103,7 @@ async function onUpdate(u) {
   if (a === "last") return reply(chat, await last());
   if (a === "src") return reply(chat, await sources());
   if (a === "panel") return reply(chat, `<b>Панель статистики</b>\n\n${PANEL}\nПароль тот же, что вы отправляли боту.`, PANEL_BTN);
-  return reply(chat, "<b>Отчёты сайта evakuator04.kz</b>\n\nВыберите отчёт кнопкой внизу.");
+  return reply(chat, "<b>Отчёты сайта evakuator04.com</b>\n\nВыберите отчёт кнопкой внизу.");
 }
 
 async function setup(req) {
@@ -121,8 +121,8 @@ async function setup(req) {
   out.webhook = (await tg("setWebhook", { url: hook, secret_token: secret(), allowed_updates: ["message"], drop_pending_updates: false })).ok;
   out.commands = (await tg("setMyCommands", { commands: COMMANDS })).ok;
   out.name = (await tg("setMyName", { name: "Эвакуатор 04 | Отчёты сайта" })).ok;
-  out.short = (await tg("setMyShortDescription", { short_description: "Отчёты сайта evakuator04.kz: посетители, звонки, WhatsApp и статистика" })).ok;
-  out.desc = (await tg("setMyDescription", { description: "Бот отчётов сайта evakuator04.kz.\n\nСразу сообщает о новых посетителях сайта, нажатиях «Позвонить», WhatsApp и чате с менеджером: устройство, город и откуда пришёл клиент.\n\nКнопки показывают статистику за сегодня, вчера, неделю и месяц.\n\nНажмите «Старт» и отправьте пароль от панели статистики." })).ok;
+  out.short = (await tg("setMyShortDescription", { short_description: "Отчёты сайта evakuator04.com: посетители, звонки, WhatsApp и статистика" })).ok;
+  out.desc = (await tg("setMyDescription", { description: "Бот отчётов сайта evakuator04.com.\n\nСразу сообщает о новых посетителях сайта, нажатиях «Позвонить», WhatsApp и чате с менеджером: устройство, город и откуда пришёл клиент.\n\nКнопки показывают статистику за сегодня, вчера, неделю и месяц.\n\nНажмите «Старт» и отправьте пароль от панели статистики." })).ok;
   try {
     const img = await fetch("https://evakuator04.vercel.app/assets/img/bot.jpg").then((r) => r.arrayBuffer());
     const fd = new FormData();

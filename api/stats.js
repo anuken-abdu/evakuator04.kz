@@ -1,4 +1,4 @@
-// Данные для панели stats.evakuator04.kz. Пароль — переменная STATS_PASSWORD, база — Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
+// Данные для панели stats.evakuator04.com. Пароль — переменная STATS_PASSWORD, база — Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 const crypto = require("crypto");
 const { redis } = require("./_lib");
 const tries = new Map();

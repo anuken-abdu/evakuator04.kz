@@ -35,10 +35,10 @@ function tg(method, body) {
 }
 
 const day = (offset = 0) => new Date(Date.now() - offset * 864e5).toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" });
-const PANEL = "https://stats.evakuator04.kz/";
+const PANEL = "https://stats.evakuator04.com/";
 
 // Браузер посетителя обращается к API напрямую (адрес Vercel), а страницы идут через казахстанский сервер.
-const ORIGINS = ["https://www.evakuator04.kz", "https://evakuator04.kz", "https://stats.evakuator04.kz", "https://evakuator04.vercel.app"];
+const ORIGINS = ["https://www.evakuator04.com", "https://evakuator04.com", "https://stats.evakuator04.com", "https://evakuator04.vercel.app", "https://www.evakuator04.kz", "https://evakuator04.kz", "https://stats.evakuator04.kz"];
 function cors(req, res) {
   const o = req.headers.origin || "";
   if (ORIGINS.includes(o)) { res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Vary", "Origin"); }
