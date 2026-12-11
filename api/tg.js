@@ -17,6 +17,8 @@ const KEYBOARD = {
   resize_keyboard: true, is_persistent: true, input_field_placeholder: "Выберите отчёт",
 };
 const PANEL_BTN = { inline_keyboard: [[{ text: "Открыть панель статистики", url: PANEL }], [{ text: "Открыть сайт", url: SITE + "/" }]] };
+// в личном чате панель открывается прямо в Telegram, без пароля
+const PANEL_WEB = { inline_keyboard: [[{ text: "Открыть панель статистики", web_app: { url: PANEL } }], [{ text: "Открыть сайт", url: SITE + "/" }]] };
 const COMMANDS = [
   { command: "today", description: "Сегодня" }, { command: "yesterday", description: "Вчера" },
   { command: "week", description: "Последние 7 дней" }, { command: "month", description: "Последние 30 дней" },
@@ -102,7 +104,7 @@ async function onUpdate(u) {
   if (a === "month") return reply(chat, await period(0, 30, "Месяц"));
   if (a === "last") return reply(chat, await last());
   if (a === "src") return reply(chat, await sources());
-  if (a === "panel") return reply(chat, `<b>Панель статистики</b>\n\n${PANEL}\nПароль тот же, что вы отправляли боту.`, PANEL_BTN);
+  if (a === "panel") return +chat > 0 ? reply(chat, "<b>Панель статистики</b>\n\nОткроется прямо в Telegram, пароль не нужен. Также есть кнопка «Статистика» слева от поля ввода.", PANEL_WEB) : reply(chat, `<b>Панель статистики</b>\n\n${PANEL}\nПароль тот же, что вы отправляли боту.`, PANEL_BTN);
   return reply(chat, "<b>Отчёты сайта evakuator04.com</b>\n\nВыберите отчёт кнопкой внизу.");
 }
 
@@ -120,6 +122,7 @@ async function setup(req) {
   const hook = `https://${/vercel\.app$/.test(host) ? host : "evakuator04.vercel.app"}/api/tg/`;
   out.webhook = (await tg("setWebhook", { url: hook, secret_token: secret(), allowed_updates: ["message"], drop_pending_updates: false })).ok;
   out.commands = (await tg("setMyCommands", { commands: COMMANDS })).ok;
+  out.menu = (await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Статистика", web_app: { url: PANEL } } })).ok;
   out.name = (await tg("setMyName", { name: "Эвакуатор 04 | Отчёты сайта" })).ok;
   out.short = (await tg("setMyShortDescription", { short_description: "Отчёты сайта evakuator04.com: посетители, звонки, WhatsApp и статистика" })).ok;
   out.desc = (await tg("setMyDescription", { description: "Бот отчётов сайта evakuator04.com.\n\nСразу сообщает о новых посетителях сайта, нажатиях «Позвонить», WhatsApp и чате с менеджером: устройство, город и откуда пришёл клиент.\n\nКнопки показывают статистику за сегодня, вчера, неделю и месяц.\n\nНажмите «Старт» и отправьте пароль от панели статистики." })).ok;

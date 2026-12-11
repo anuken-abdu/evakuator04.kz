@@ -1,6 +1,7 @@
 // Данные для панели stats.evakuator04.com. Пароль — переменная STATS_PASSWORD, база — Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 const crypto = require("crypto");
-const { redis } = require("./_lib");
+const { redis, chats } = require("./_lib");
+const { tgUser } = require("./_extra");
 const tries = new Map();
 function eq(a, b) { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); }
 function days(n) {
@@ -18,8 +19,17 @@ module.exports = async (req, res) => {
   const tr = (tries.get(ip) || []).filter((t) => Date.now() - t < 900000);
   if (tr.length >= 10) { res.status(429).json({ error: "rate" }); return; }
   const given = req.headers["x-stats-key"] || "";
-  if (!eq(given, PASS)) { tr.push(Date.now()); tries.set(ip, tr); res.status(401).json({ error: "auth" }); return; }
+  const tgu = req.headers["x-tg-init"] ? tgUser(req.headers["x-tg-init"]) : null;
+  const viaTg = tgu && (await chats()).includes(tgu);
+  if (!viaTg && !eq(given, PASS)) { tr.push(Date.now()); tries.set(ip, tr); res.status(401).json({ error: "auth" }); return; }
   if (!KVU || !KVT) { res.status(503).json({ error: "no_db" }); return; }
+  if (req.query && req.query.live) {
+    const r = await redis([["LRANGE", "ev", 0, 199]]);
+    if (!r) { res.status(502).json({ error: "db" }); return; }
+    const ev = (r[0] || []).map((x) => { try { return JSON.parse(x); } catch (e) { return null; } }).filter((e) => e && Date.now() - e.ts < 864e5);
+    const online = ev.filter((e) => Date.now() - e.ts < 5 * 60000).length;
+    res.status(200).json({ ev, online, now: Date.now() }); return;
+  }
   const n = Math.max(1, Math.min(90, parseInt((req.query && req.query.days) || "7", 10) || 7));
   const ds = days(n), cmds = [];
   for (const d of ds) cmds.push(["HGETALL", "d:" + d]);

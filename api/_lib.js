@@ -43,7 +43,7 @@ function cors(req, res) {
   const o = req.headers.origin || "";
   if (ORIGINS.includes(o)) { res.setHeader("Access-Control-Allow-Origin", o); res.setHeader("Vary", "Origin"); }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "content-type, x-stats-key");
+  res.setHeader("Access-Control-Allow-Headers", "content-type, x-stats-key, x-tg-init");
   res.setHeader("Access-Control-Max-Age", "86400");
   if (req.method === "OPTIONS") { res.status(204).end(); return true; }
   return false;
