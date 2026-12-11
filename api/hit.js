@@ -57,6 +57,15 @@ module.exports = async (req, res) => {
   const kind = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
   const mdl = D.model(ua, b);
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  // переходы с рекламы: IP для блокировки в Google Ads и счётчик переходов с одного IP за день
+  const srcName = source(b.r, q, OWN), isAd = srcName === "Google Реклама";
+  const aip = s(String(req.headers["x-forwarded-for"] || req.headers["x-real-ip"] || "").split(",")[0].trim(), 45);
+  let adN = 0, banned = false;
+  if (isAd && aip && KVU && KVT) {
+    const day0 = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Almaty" });
+    const rr = await redis([["INCR", "adip:" + day0 + ":" + aip], ["EXPIRE", "adip:" + day0 + ":" + aip, 172800], ["SISMEMBER", "ban", aip]]);
+    if (rr) { adN = +rr[0] || 0; banned = +rr[2] === 1; }
+  }
   const lines = [
     `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "evakuator04.com", 40)}`,
     `Устройство: ${kind}`,
@@ -68,6 +77,9 @@ module.exports = async (req, res) => {
     b.n > 1 ? `Заходит уже ${Math.min(+b.n || 0, 999)}-й раз` : (t === "pv" ? "Первый визит" : ""),
     b.d ? `На сайте: ${Math.round(Math.min(+b.d || 0, 7200) / 6) / 10} мин` : "",
     `Время: ${time}`,
+    isAd && aip ? `IP: <code>${aip}</code>` + (adN > 1 ? `, переходов с рекламы сегодня: ${adN}` : "") : "",
+    isAd && adN >= 3 && t === "pv" ? "<b>Похоже на скликивание</b>: много переходов с рекламы с одного IP" : "",
+    banned ? "Этот IP уже в списке блокировки" : "",
   ].filter(Boolean);
   const jobs = [];
   if (KVU && KVT) {
@@ -86,7 +98,7 @@ module.exports = async (req, res) => {
   for (const chat of list) jobs.push(fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST", headers: { "content-type": "application/json" },
       body: JSON.stringify({ chat_id: chat, text: lines.join("\n"), parse_mode: "HTML", disable_web_page_preview: true, disable_notification: t === "pv",
-        reply_markup: { inline_keyboard: [[+chat > 0 ? { text: "Панель статистики", web_app: { url: PANEL } } : { text: "Панель статистики", url: PANEL }]] } }),
+        reply_markup: { inline_keyboard: [...(isAd && aip && !banned ? [[{ text: "Заблокировать IP в рекламе", callback_data: "ban:" + aip }]] : []), [+chat > 0 ? { text: "Панель статистики", web_app: { url: PANEL } } : { text: "Панель статистики", url: PANEL }]] } }),
     }).catch(() => {}));
   await Promise.all(jobs);
   if (KVU && KVT && (t === "call" || t === "wa")) { try { await X.achieve(require("./_lib"), s(process.env.SITE_NAME || "evakuator04.com", 40), PANEL); } catch (e) {} }

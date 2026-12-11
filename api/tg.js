@@ -7,12 +7,12 @@ const SITE = "https://www.evakuator04.com";
 const secret = () => crypto.createHash("sha256").update(String(process.env.TG_BOT_TOKEN) + "ev04-hook").digest("hex").slice(0, 48);
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-const B = { today: "Сегодня", yest: "Вчера", week: "Неделя", month: "Месяц", last: "Последние визиты", src: "Откуда приходят", panel: "Панель статистики" };
+const B = { today: "Сегодня", yest: "Вчера", week: "Неделя", month: "Месяц", last: "Последние визиты", src: "Откуда приходят", panel: "Панель статистики", ban: "Блокировка" };
 const KEYBOARD = {
   keyboard: [
     [{ text: B.today }, { text: B.yest }, { text: B.week }],
     [{ text: B.month }, { text: B.last }],
-    [{ text: B.src }, { text: B.panel }],
+    [{ text: B.src }, { text: B.ban }, { text: B.panel }],
   ],
   resize_keyboard: true, is_persistent: true, input_field_placeholder: "Выберите отчёт",
 };
@@ -23,9 +23,9 @@ const COMMANDS = [
   { command: "today", description: "Сегодня" }, { command: "yesterday", description: "Вчера" },
   { command: "week", description: "Последние 7 дней" }, { command: "month", description: "Последние 30 дней" },
   { command: "last", description: "Последние визиты" }, { command: "sources", description: "Откуда приходят клиенты" },
-  { command: "panel", description: "Панель статистики" }, { command: "stop", description: "Отключить отчёты в этом чате" },
+  { command: "panel", description: "Панель статистики" }, { command: "ban", description: "IP для блокировки в рекламе" }, { command: "stop", description: "Отключить отчёты в этом чате" },
 ];
-const ACT = { "/today": "today", "/yesterday": "yest", "/week": "week", "/month": "month", "/last": "last", "/sources": "src", "/panel": "panel" };
+const ACT = { "/today": "today", "/yesterday": "yest", "/week": "week", "/month": "month", "/last": "last", "/sources": "src", "/panel": "panel", "/ban": "ban" };
 for (const k in B) ACT[B[k].toLowerCase()] = k;
 
 const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
@@ -83,7 +83,31 @@ async function reply(chat, text, markup) {
   return tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true, reply_markup: markup || KEYBOARD });
 }
 
+const IPRE = /^(\d{1,3}\.){3}\d{1,3}$|^[0-9a-f:]{3,45}$/i;
+async function banList() {
+  const r = await redis([["SMEMBERS", "ban"]]);
+  const ips = ((r && r[0]) || []).sort();
+  if (!ips.length) return "<b>Список блокировки пуст</b>\n\nПод отчётом о переходе с рекламы есть кнопка «Заблокировать IP в рекламе». Заблокированные IP появятся здесь.";
+  return [`<b>IP для блокировки в рекламе: ${ips.length}</b>`, "", "<code>" + ips.join("\n") + "</code>", "",
+    "Как добавить: Google Реклама → кампания → Настройки → Другие настройки → Исключение IP-адресов → вставьте список целиком → Сохранить. Лимит Google: 500 адресов на кампанию.",
+    "", "Важно: у мобильного интернета один IP бывает у многих людей сразу. Блокируйте только явных накрутчиков, иначе реклама перестанет показываться и обычным клиентам.",
+    "", "Убрать адрес из списка: /unban и адрес, например <code>/unban " + ips[0] + "</code>"].join("\n");
+}
+async function onCallback(cq) {
+  const chat = String((cq.message && cq.message.chat && cq.message.chat.id) || "");
+  const answer = (text) => tg("answerCallbackQuery", { callback_query_id: cq.id, text, show_alert: false });
+  if (!chat || !(await chats()).includes(chat)) return answer("Нет доступа");
+  const [cmd, ip] = String(cq.data || "").split(/:(.+)/);
+  if (cmd !== "ban" || !IPRE.test(ip || "")) return answer("Неизвестная команда");
+  await redis([["SADD", "ban", ip]]);
+  const kb = ((cq.message.reply_markup || {}).inline_keyboard || []).filter((row) => !row.some((b) => b.callback_data));
+  kb.unshift([{ text: "IP в списке блокировки, нажмите «Блокировка»", callback_data: "noop:1" }]);
+  await tg("editMessageReplyMarkup", { chat_id: chat, message_id: cq.message.message_id, reply_markup: { inline_keyboard: kb } });
+  return answer("IP " + ip + " добавлен в список блокировки");
+}
+
 async function onUpdate(u) {
+  if (u.callback_query) { if (/^noop:/.test(u.callback_query.data || "")) return tg("answerCallbackQuery", { callback_query_id: u.callback_query.id }); return onCallback(u.callback_query); }
   const m = u.message; if (!m || !m.chat || typeof m.text !== "string") return;
   const chat = String(m.chat.id), text = m.text.trim(), low = text.toLowerCase().split("@")[0];
   const allowed = (await chats()).includes(chat);
@@ -97,7 +121,14 @@ async function onUpdate(u) {
     return tg("sendMessage", { chat_id: chat, text: "Это бот отчётов сайта evakuator04.com.\n\nЧтобы получать отчёты, отправьте сюда пароль от панели статистики.", reply_markup: { remove_keyboard: true } });
   }
   if (low === "/stop") { await delChat(chat); return tg("sendMessage", { chat_id: chat, text: "Отчёты в этом чате отключены. Чтобы включить снова, отправьте пароль от панели.", reply_markup: { remove_keyboard: true } }); }
+  if (low.startsWith("/unban")) {
+    const ip = text.split(/\s+/)[1] || "";
+    if (!IPRE.test(ip)) return reply(chat, "Напишите адрес после команды, например <code>/unban 95.56.10.20</code>");
+    await redis([["SREM", "ban", ip]]);
+    return reply(chat, `IP <code>${esc(ip)}</code> убран из списка блокировки. Если он уже добавлен в Google Рекламу, удалите его и там.`);
+  }
   const a = ACT[low];
+  if (a === "ban") return reply(chat, await banList());
   if (a === "today") return reply(chat, await period(0, 1, "Сегодня"));
   if (a === "yest") return reply(chat, await period(1, 1, "Вчера"));
   if (a === "week") return reply(chat, await period(0, 7, "Неделя"));
@@ -120,7 +151,7 @@ async function setup(req) {
   for (const c of found) await addChat(c);
   const host = req.headers["x-forwarded-host"] || req.headers.host;
   const hook = `https://${/vercel\.app$/.test(host) ? host : "evakuator04.vercel.app"}/api/tg/`;
-  out.webhook = (await tg("setWebhook", { url: hook, secret_token: secret(), allowed_updates: ["message"], drop_pending_updates: false })).ok;
+  out.webhook = (await tg("setWebhook", { url: hook, secret_token: secret(), allowed_updates: ["message", "callback_query"], drop_pending_updates: false })).ok;
   out.commands = (await tg("setMyCommands", { commands: COMMANDS })).ok;
   out.menu = (await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Статистика", web_app: { url: PANEL } } })).ok;
   out.name = (await tg("setMyName", { name: "Эвакуатор 04 | Отчёты сайта" })).ok;
