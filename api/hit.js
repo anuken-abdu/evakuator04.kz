@@ -11,12 +11,14 @@ function limited(ip) {
   return arr.length > 20;
 }
 const s = (v, n) => String(v == null ? "" : v).replace(/[<>&]/g, "").slice(0, n);
-function source(ref, q) {
+function source(ref, q, own) {
   if (q.gclid || q.gbraid || q.wbraid) return "Google Реклама";
   if (q.utm_source) return "Метка: " + s(q.utm_source, 40) + (q.utm_campaign ? " / " + s(q.utm_campaign, 40) : "");
   if (q.source === "app") return "Приложение на телефоне";
   if (!ref) return "Прямой заход или закладка";
   let h = ""; try { h = new URL(ref).hostname.replace(/^www\./, ""); } catch (e) { return "Неизвестно"; }
+  // переход с этого же сайта (вернулся на открытую вкладку, обновил страницу) — считаем прямым заходом
+  if (own && h === own) return "Прямой заход или закладка";
   if (/google\./.test(h)) return "Поиск Google"; if (/yandex\./.test(h)) return "Поиск Яндекс"; if (/bing\./.test(h)) return "Поиск Bing";
   if (/chatgpt|openai|perplexity|claude|gemini|copilot/.test(h)) return "ИИ-поиск (" + h + ")";
   if (/2gis/.test(h)) return "2ГИС"; if (/instagram/.test(h)) return "Instagram"; if (/olx/.test(h)) return "OLX";
@@ -47,6 +49,7 @@ module.exports = async (req, res) => {
   let city = ""; try { city = decodeURIComponent(req.headers["x-geo-city"] || req.headers["x-vercel-ip-city"] || ""); } catch (e) {}
   city = CITY_RU[city] || city;
   const where = [city, (req.headers["x-geo-city"] !== undefined ? req.headers["x-geo-country"] : req.headers["x-vercel-ip-country"]) || ""].filter(Boolean).join(", ");
+  let OWN = ""; try { OWN = new URL(req.headers.origin || "").hostname.replace(/^www\./, ""); } catch (e) {}
   const kind = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
   const mdl = D.model(ua, b);
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
@@ -56,7 +59,7 @@ module.exports = async (req, res) => {
     `Модель: ${s(mdl, 80)}`,
     `Система: ${s([D.osVer(ua, b.ov), D.browser(ua)].filter(Boolean).join(", "), 60)}`,
     where ? `Откуда: ${s(where, 60)}` : "",
-    `Источник: ${s(source(b.r, q), 90)}`,
+    `Источник: ${s(source(b.r, q, OWN), 90)}`,
     `Страница: ${s(b.p || "/", 120)}`,
     b.n > 1 ? `Заходит уже ${Math.min(+b.n || 0, 999)}-й раз` : (t === "pv" ? "Первый визит" : ""),
     b.d ? `На сайте: ${Math.round(Math.min(+b.d || 0, 7200) / 6) / 10} мин` : "",
@@ -65,14 +68,14 @@ module.exports = async (req, res) => {
   const jobs = [];
   if (KVU && KVT) {
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" });
-    const src = source(b.r, q).replace(/^Метка: .*/, "Рекламная метка");
+    const src = source(b.r, q, OWN).replace(/^Метка: .*/, "Рекламная метка");
     const ttl = 60 * 60 * 24 * 400, cmds = [["HINCRBY", "d:" + day, t, 1], ["EXPIRE", "d:" + day, ttl]];
     if (t === "pv") {
       for (const [k, v] of [["dev", kind], ["os", s(mdl, 60)], ["src", s(src, 60)], ["city", s(city || "Неизвестно", 40)], ["page", s(b.p || "/", 100)]])
         cmds.push(["HINCRBY", k + ":" + day, v, 1], ["EXPIRE", k + ":" + day, ttl]);
       if (+b.n > 1) cmds.push(["HINCRBY", "d:" + day, "ret", 1]);
     }
-    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(mdl + ", " + D.browser(ua), 90), city: s(where, 50), src: s(source(b.r, q), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999) })], ["LTRIM", "ev", 0, 299]);
+    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(mdl + ", " + D.browser(ua), 90), city: s(where, 50), src: s(source(b.r, q, OWN), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999) })], ["LTRIM", "ev", 0, 299]);
     jobs.push(redis(cmds));
   }
   const list = token ? await chats() : [];

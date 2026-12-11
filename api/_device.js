@@ -22,6 +22,7 @@ const IPAD = {
   "834x1210@2": "iPad Pro 11″ (M4)", "1024x1366@2": "iPad Pro 12,9″ / Air 13″", "1032x1376@2": "iPad Pro 13″ (M4)",
 };
 const SAMSUNG = {
+  S948: "Galaxy S26 Ultra", S947: "Galaxy S26+", S942: "Galaxy S26",
   S938: "Galaxy S25 Ultra", S936: "Galaxy S25+", S931: "Galaxy S25", S937: "Galaxy S25 Edge", S731: "Galaxy S25 FE",
   S928: "Galaxy S24 Ultra", S926: "Galaxy S24+", S921: "Galaxy S24", S721: "Galaxy S24 FE",
   S918: "Galaxy S23 Ultra", S916: "Galaxy S23+", S911: "Galaxy S23", S711: "Galaxy S23 FE",
