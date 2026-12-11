@@ -1,4 +1,5 @@
 const { chats, PANEL, redis } = require("./_lib");
+const D = require("./_device");
 // Отчёт о посетителях в Telegram: новый посетитель (с устройства, города и источника) и клики «Позвонить» / WhatsApp / чат.
 // Telegram: TG_BOT_TOKEN (TG_CHAT_ID необязателен: отчёты уходят тому, кто последним написал боту /start). Панель stats.evakuator04.com: база Upstash Redis (KV_REST_API_URL, KV_REST_API_TOKEN).
 // Без этих переменных соответствующая часть молча пропускается.
@@ -10,17 +11,6 @@ function limited(ip) {
   return arr.length > 20;
 }
 const s = (v, n) => String(v == null ? "" : v).replace(/[<>&]/g, "").slice(0, n);
-function device(ua) {
-  let os = "Компьютер";
-  if (/iPhone/.test(ua)) os = "iPhone"; else if (/iPad/.test(ua)) os = "iPad";
-  else if (/Android/.test(ua)) { const m = ua.match(/Android [^;]*;\s*([^;)]+?)(?:\s+Build|\))/); os = "Android" + (m && m[1] && !/wv|K$/.test(m[1]) ? ", " + m[1].trim() : ""); }
-  else if (/Windows/.test(ua)) os = "Windows"; else if (/Mac OS X/.test(ua)) os = "Mac";
-  let br = "браузер";
-  if (/YaBrowser/.test(ua)) br = "Яндекс Браузер"; else if (/Edg\//.test(ua)) br = "Edge"; else if (/OPR\//.test(ua)) br = "Opera";
-  else if (/Instagram/.test(ua)) br = "Instagram"; else if (/FBAN|FBAV/.test(ua)) br = "Facebook";
-  else if (/CriOS|Chrome\//.test(ua)) br = "Chrome"; else if (/Safari\//.test(ua)) br = "Safari"; else if (/Firefox\//.test(ua)) br = "Firefox";
-  return os + ", " + br;
-}
 function source(ref, q) {
   if (q.gclid || q.gbraid || q.wbraid) return "Google Реклама";
   if (q.utm_source) return "Метка: " + s(q.utm_source, 40) + (q.utm_campaign ? " / " + s(q.utm_campaign, 40) : "");
@@ -57,10 +47,14 @@ module.exports = async (req, res) => {
   let city = ""; try { city = decodeURIComponent(req.headers["x-geo-city"] || req.headers["x-vercel-ip-city"] || ""); } catch (e) {}
   city = CITY_RU[city] || city;
   const where = [city, (req.headers["x-geo-city"] !== undefined ? req.headers["x-geo-country"] : req.headers["x-vercel-ip-country"]) || ""].filter(Boolean).join(", ");
+  const kind = /iPad|Tablet/.test(ua) || (/Android/.test(ua) && !/Mobile/.test(ua)) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
+  const mdl = D.model(ua, b);
   const time = new Date().toLocaleString("ru-RU", { timeZone: "Asia/Aqtobe", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   const lines = [
     `<b>${LABEL[t]}</b> — ${s(process.env.SITE_NAME || "evakuator04.com", 40)}`,
-    `Устройство: ${s(device(ua), 80)}`,
+    `Устройство: ${kind}`,
+    `Модель: ${s(mdl, 80)}`,
+    `Система: ${s([D.osVer(ua, b.ov), D.browser(ua)].filter(Boolean).join(", "), 60)}`,
     where ? `Откуда: ${s(where, 60)}` : "",
     `Источник: ${s(source(b.r, q), 90)}`,
     `Страница: ${s(b.p || "/", 120)}`,
@@ -71,15 +65,14 @@ module.exports = async (req, res) => {
   const jobs = [];
   if (KVU && KVT) {
     const day = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Aqtobe" });
-    const kind = /iPad|Tablet/.test(ua) ? "Планшет" : /Mobi|iPhone|Android/.test(ua) ? "Телефон" : "Компьютер";
     const src = source(b.r, q).replace(/^Метка: .*/, "Рекламная метка");
     const ttl = 60 * 60 * 24 * 400, cmds = [["HINCRBY", "d:" + day, t, 1], ["EXPIRE", "d:" + day, ttl]];
     if (t === "pv") {
-      for (const [k, v] of [["dev", kind], ["os", s(device(ua).split(",")[0], 30)], ["src", s(src, 60)], ["city", s(city || "Неизвестно", 40)], ["page", s(b.p || "/", 100)]])
+      for (const [k, v] of [["dev", kind], ["os", s(mdl, 60)], ["src", s(src, 60)], ["city", s(city || "Неизвестно", 40)], ["page", s(b.p || "/", 100)]])
         cmds.push(["HINCRBY", k + ":" + day, v, 1], ["EXPIRE", k + ":" + day, ttl]);
       if (+b.n > 1) cmds.push(["HINCRBY", "d:" + day, "ret", 1]);
     }
-    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(device(ua), 60), city: s(where, 50), src: s(source(b.r, q), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999) })], ["LTRIM", "ev", 0, 299]);
+    cmds.push(["LPUSH", "ev", JSON.stringify({ t, ts: Date.now(), dev: s(mdl + ", " + D.browser(ua), 90), city: s(where, 50), src: s(source(b.r, q), 80), p: s(b.p || "/", 100), n: Math.min(+b.n || 1, 999) })], ["LTRIM", "ev", 0, 299]);
     jobs.push(redis(cmds));
   }
   const list = token ? await chats() : [];

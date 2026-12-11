@@ -37,20 +37,20 @@ async function period(from, n, title) {
   const ds = []; for (let i = from + n - 1; i >= from; i--) ds.push(day(i));
   const cmds = [];
   for (const d of ds) cmds.push(["HGETALL", "d:" + d]);
-  for (const k of ["src", "city", "dev"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
+  for (const k of ["src", "city", "dev", "os"]) for (const d of ds) cmds.push(["HGETALL", k + ":" + d]);
   const r = await redis(cmds);
   if (!r) return NO_DB;
   let i = 0; const t = {};
   for (const _ of ds) { const o = obj(r[i++]); for (const k in o) t[k] = (t[k] || 0) + o[k]; }
   const sums = {};
-  for (const k of ["src", "city", "dev"]) { sums[k] = {}; for (const _ of ds) { const o = obj(r[i++]); for (const x in o) sums[k][x] = (sums[k][x] || 0) + o[x]; } }
+  for (const k of ["src", "city", "dev", "os"]) { sums[k] = {}; for (const _ of ds) { const o = obj(r[i++]); for (const x in o) sums[k][x] = (sums[k][x] || 0) + o[x]; } }
   const head = n === 1 ? `<b>${title}, ${ruDate(ds[0])}</b>` : `<b>${title}</b>  ${ruDate(ds[0])} — ${ruDate(ds[ds.length - 1])}`;
   const line = (lab, v) => `${lab}: <b>${v || 0}</b>`;
   const out = [head, "",
     line("Посетители", t.pv) + (t.ret ? `, из них вернулись ${t.ret}` : ""),
     line("Нажали «Позвонить»", t.call), line("Нажали WhatsApp", t.wa), line("Открыли чат", t.chat), line("Установили приложение", t.app)];
   const list = (lab, o) => { const tp = top(o, 4); if (tp.length) out.push("", `<b>${lab}</b>`, ...tp.map(([k, v]) => `${esc(k)}: ${v}`)); };
-  list("Откуда", sums.src); list("Города", sums.city); list("Устройства", sums.dev);
+  list("Откуда", sums.src); list("Города", sums.city); list("Устройства", sums.dev); list("Модели", sums.os);
   return out.join("\n");
 }
 
