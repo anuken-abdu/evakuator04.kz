@@ -14,7 +14,7 @@ function judge(w, i) {
   const d = w.daily, r = [];
   const tmin = d.temperature_2m_min[i], tmax = d.temperature_2m_max[i], pr = d.precipitation_sum[i] || 0, sn = d.snowfall_sum[i] || 0, gust = d.wind_gusts_10m_max[i] || 0, code = d.weather_code[i];
   if ([56, 57, 66, 67].includes(code)) r.push("ледяной дождь");
-  else if (tmin < 0 && tmax > -1.5 && pr >= 0.5) r.push(`гололёд: температура около нуля (от ${deg(tmin)} до ${deg(tmax)}) с осадками`);
+  else if (tmin < 0 && tmax > 0.5 && pr >= 0.5) r.push(`гололёд: температура около нуля (от ${deg(tmin)} до ${deg(tmax)}) с осадками`);
   if (tmin <= -25) r.push(`сильный мороз до ${deg(tmin)}, машины плохо заводятся`);
   if (sn >= 3) r.push(`снегопад до ${Math.round(sn)} см`);
   if (gust >= 60) r.push(`сильный ветер до ${Math.round(gust)} км/ч` + (sn >= 1 ? ", метель" : ""));
